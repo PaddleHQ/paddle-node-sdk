@@ -22,6 +22,22 @@ adding additional type guards.
 
 ## Unreleased
 
+### Added
+
+- Added support for account settings. See [related changelog](https://developer.paddle.com/changelog/2026/account-settings-api?utm_source=dx&utm_medium=paddle-node-sdk)
+  - `paddle.apiRoot.get()`
+  - `paddle.account.get()` and `paddle.account.update()`
+  - `paddle.settings.getBalanceCurrency()` and `paddle.settings.updateBalanceCurrency()`
+  - `paddle.settings.getCheckoutFeatures()` and `paddle.settings.updateCheckoutFeatures()`
+  - `paddle.settings.getCheckoutPaymentMethodSettings()` and `paddle.settings.updateCheckoutPaymentMethodSettings()`
+  - `paddle.settings.getCheckoutRecovery()` and `paddle.settings.updateCheckoutRecovery()`
+  - `paddle.settings.getCheckoutStylesOverlay()` and `paddle.settings.updateCheckoutStylesOverlay()`
+  - `paddle.settings.getCheckoutUrl()` and `paddle.settings.updateCheckoutUrl()`
+  - `paddle.settings.getCurrencyConversions()` and `paddle.settings.updateCurrencyConversions()`
+  - `paddle.settings.getStatementDescriptorSettings()` and `paddle.settings.updateStatementDescriptorSettings()`
+  - `paddle.settings.getTaxSettings()` and `paddle.settings.updateTaxSettings()`
+- `BalanceMovementType` for `balance_movement_type` report filter values.
+
 ---
 
 ## 3.12.0 - 2026-11-12
