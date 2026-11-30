@@ -771,3 +771,91 @@ describe('cancellation_flow_sessions Report Type', () => {
     expect(report.filters[3]?.value).toEqual(['salvaged', 'failed_to_salvage', 'abandoned']);
   });
 });
+
+describe('boolean report filter values', () => {
+  // Payment attempts filter names are not in ReportFilterName yet, so only the name is cast.
+  const booleanFilters: IReportFilters[] = [
+    { name: 'is_npa_included' as ReportFilterName, operator: null, value: true },
+    { name: 'is_customer_present' as ReportFilterName, operator: null, value: false },
+    { name: 'is_successful' as ReportFilterName, operator: null, value: true },
+  ];
+
+  test('should expose a boolean value on a report filter', () => {
+    const filter = new ReportFilters({ name: 'is_npa_included' as ReportFilterName, operator: null, value: true });
+
+    expect(filter.value).toBe(true);
+    expect(filter.operator).toBeNull();
+  });
+
+  test('should expose boolean values on a report', () => {
+    const report = new Report({
+      id: 'rep_01h7mrm9f6s7s5n5d5q5x5y5z5',
+      status: 'ready',
+      type: 'transactions',
+      filters: booleanFilters,
+      updated_at: '2026-02-01T10:31:00.00Z',
+      created_at: '2026-02-01T10:30:00.00Z',
+    });
+
+    expect(report.filters.map((filter) => filter.value)).toEqual([true, false, true]);
+  });
+
+  test('should accept boolean filter values when creating a report', async () => {
+    const paddleInstance = getPaddleTestClient();
+    paddleInstance.post = jest.fn().mockResolvedValue({
+      data: {
+        id: 'rep_01h7mrm9f6s7s5n5d5q5x5y5z5',
+        status: 'pending',
+        type: 'transactions',
+        filters: booleanFilters,
+        updated_at: '2026-02-01T10:30:00.00Z',
+        created_at: '2026-02-01T10:30:00.00Z',
+      },
+      meta: { request_id: 'req_123' },
+    });
+    const reportsResource = new ReportsResource(paddleInstance);
+
+    const createdReport = await reportsResource.create({ type: 'transactions', filters: booleanFilters });
+
+    expect(paddleInstance.post).toHaveBeenCalledWith('/reports', { type: 'transactions', filters: booleanFilters });
+    expect(createdReport.filters[0]?.value).toBe(true);
+  });
+
+  test('should expose boolean values on a report notification', () => {
+    const report = new ReportNotification({
+      id: 'rep_01h7mrm9f6s7s5n5d5q5x5y5z5',
+      status: 'ready',
+      type: 'transactions',
+      filters: booleanFilters,
+      updated_at: '2026-02-01T10:31:00.00Z',
+      created_at: '2026-02-01T10:30:00.00Z',
+    });
+
+    expect(report.filters[0]?.value).toBe(true);
+    expect(report.filters[1]?.value).toBe(false);
+  });
+
+  test('should parse a report.created webhook with a boolean filter value', () => {
+    const event = Webhooks.fromJson({
+      event_id: 'evt_01hhq4c3nf0jrz7c46k4d8bc0x',
+      event_type: 'report.created',
+      occurred_at: '2026-02-01T10:30:00.255762Z',
+      notification_id: 'ntf_01h8441jz6fr97hv7zemswj8cw',
+      data: {
+        id: 'rep_01hhq4c3b03g3x2kpkj8aecjv6',
+        status: 'pending',
+        rows: null,
+        type: 'transactions',
+        filters: [{ name: 'is_npa_included', operator: null, value: true }],
+        expires_at: null,
+        updated_at: '2026-02-01T10:30:00.00Z',
+        created_at: '2026-02-01T10:30:00.00Z',
+      },
+    } as unknown as IEvents);
+
+    const filters = (event.data as ReportNotification).filters;
+    expect(filters).toHaveLength(1);
+    expect(filters[0]?.name).toBe('is_npa_included');
+    expect(filters[0]?.value).toBe(true);
+  });
+});

@@ -43,6 +43,10 @@ adding additional type guards.
 - Added `CancellationFlowSessionResolutionFilter` type with the `salvaged`, `failed_to_salvage` and `abandoned` values
   for the `cancellation_flow_session_resolution` filter.
 
+### Changed
+
+- Report filter `value` types now allow `boolean` values, alongside `string` and `string[]`. This affects `IReportFilters`, `ReportFilters`, `IReportFiltersNotification` and `ReportFiltersNotification`, and the `filters` passed to `reports.create()`.
+
 ---
 
 ## 3.12.0 - 2026-11-12

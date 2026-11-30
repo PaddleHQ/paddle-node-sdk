@@ -10,7 +10,7 @@ import { type IReportFilters } from '../../types/index.js';
 export class ReportFilters {
   public readonly name: ReportFilterName;
   public readonly operator: null | ReportFilterOperator;
-  public readonly value: string[] | string;
+  public readonly value: string[] | string | boolean;
 
   constructor(reportFiltersResponse: IReportFilters) {
     this.name = reportFiltersResponse.name;
