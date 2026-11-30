@@ -773,15 +773,14 @@ describe('cancellation_flow_sessions Report Type', () => {
 });
 
 describe('boolean report filter values', () => {
-  // Payment attempts filter names are not in ReportFilterName yet, so only the name is cast.
   const booleanFilters: IReportFilters[] = [
-    { name: 'is_npa_included' as ReportFilterName, operator: null, value: true },
-    { name: 'is_customer_present' as ReportFilterName, operator: null, value: false },
-    { name: 'is_successful' as ReportFilterName, operator: null, value: true },
+    { name: 'is_npa_included', operator: null, value: true },
+    { name: 'is_customer_present', operator: null, value: false },
+    { name: 'is_successful', operator: null, value: true },
   ];
 
   test('should expose a boolean value on a report filter', () => {
-    const filter = new ReportFilters({ name: 'is_npa_included' as ReportFilterName, operator: null, value: true });
+    const filter = new ReportFilters({ name: 'is_npa_included', operator: null, value: true });
 
     expect(filter.value).toBe(true);
     expect(filter.operator).toBeNull();
@@ -857,5 +856,132 @@ describe('boolean report filter values', () => {
     expect(filters).toHaveLength(1);
     expect(filters[0]?.name).toBe('is_npa_included');
     expect(filters[0]?.value).toBe(true);
+  });
+});
+
+describe('payment_attempts Report Type', () => {
+  const paymentAttemptsFilters: IReportFilters[] = [
+    { name: 'payment_attempt_created_at', operator: 'gte', value: '2026-10-01T00:00:00.00Z' },
+    { name: 'payment_attempt_created_at', operator: 'lt', value: '2026-11-01T00:00:00.00Z' },
+    { name: 'customer_country_code', operator: null, value: ['US', 'GB'] },
+    { name: 'is_npa_included', operator: null, value: true },
+    { name: 'is_customer_present', operator: null, value: false },
+    { name: 'is_successful', operator: null, value: true },
+  ];
+  const reportResponse: IReportResponse = {
+    id: 'rep_01h7mrm9f6s7s5n5d5q5x5y5z5',
+    status: 'ready',
+    rows: 42,
+    type: 'payment_attempts',
+    filters: paymentAttemptsFilters,
+    expires_at: '2026-12-01T00:00:00.00Z',
+    updated_at: '2026-11-09T10:31:00.00Z',
+    created_at: '2026-11-09T10:30:00.00Z',
+  };
+
+  test('should support payment_attempts as a valid report type with its filters', () => {
+    const report = new Report(reportResponse);
+
+    expect(report.type).toBe('payment_attempts');
+    expect(report.rows).toBe(42);
+    expect(report.filters).toHaveLength(6);
+    expect(report.filters[0]).toEqual({
+      name: 'payment_attempt_created_at',
+      operator: 'gte',
+      value: '2026-10-01T00:00:00.00Z',
+    });
+    expect(report.filters[1]?.operator).toBe('lt');
+    expect(report.filters[2]).toEqual({ name: 'customer_country_code', operator: null, value: ['US', 'GB'] });
+    expect(report.filters[3]).toEqual({ name: 'is_npa_included', operator: null, value: true });
+    expect(report.filters[4]?.value).toBe(false);
+    expect(report.filters[5]?.value).toBe(true);
+  });
+
+  test('should create payment_attempts report via ReportsResource', async () => {
+    const paddleInstance = getPaddleTestClient();
+    const mockResponse: Response<IReportResponse> = {
+      data: { ...reportResponse, status: 'pending', rows: null, expires_at: null },
+      meta: { request_id: 'req_123' },
+    };
+
+    paddleInstance.post = jest.fn().mockResolvedValue(mockResponse);
+    const reportsResource = new ReportsResource(paddleInstance);
+
+    const createdReport = await reportsResource.create({
+      type: 'payment_attempts',
+      filters: paymentAttemptsFilters,
+    });
+
+    expect(paddleInstance.post).toHaveBeenCalledWith('/reports', {
+      type: 'payment_attempts',
+      filters: paymentAttemptsFilters,
+    });
+    expect(createdReport.type).toBe('payment_attempts');
+    expect(createdReport.filters).toHaveLength(6);
+    expect(createdReport.filters[3]?.value).toBe(true);
+  });
+
+  test('should create payment_attempts report without filters', async () => {
+    const paddleInstance = getPaddleTestClient();
+    paddleInstance.post = jest.fn().mockResolvedValue({
+      data: { ...reportResponse, status: 'pending', rows: null, expires_at: null, filters: [] },
+      meta: { request_id: 'req_123' },
+    });
+    const reportsResource = new ReportsResource(paddleInstance);
+
+    const createdReport = await reportsResource.create({ type: 'payment_attempts' });
+
+    expect(paddleInstance.post).toHaveBeenCalledWith('/reports', { type: 'payment_attempts' });
+    expect(createdReport.filters).toEqual([]);
+  });
+
+  test('should return payment_attempts reports from list and get', async () => {
+    const paddleInstance = getPaddleTestClient();
+    paddleInstance.get = jest
+      .fn()
+      .mockResolvedValueOnce({
+        data: [reportResponse],
+        meta: {
+          request_id: 'req_123',
+          pagination: { per_page: 50, next: 'https://api.paddle.com/reports?after=rep_01', has_more: false },
+        },
+      })
+      .mockResolvedValueOnce({ data: reportResponse, meta: { request_id: 'req_456' } });
+    const reportsResource = new ReportsResource(paddleInstance);
+
+    const [listedReport] = await reportsResource.list().next();
+    const fetchedReport = await reportsResource.get(reportResponse.id);
+
+    expect(listedReport?.type).toBe('payment_attempts');
+    expect(listedReport?.filters[3]?.value).toBe(true);
+    expect(fetchedReport.type).toBe('payment_attempts');
+    expect(fetchedReport.filters[2]?.name).toBe('customer_country_code');
+  });
+
+  test('should parse payment_attempts report notification', () => {
+    const report = new ReportNotification(reportResponse as IReportNotificationResponse);
+
+    expect(report.type).toBe('payment_attempts');
+    expect(report.filters).toHaveLength(6);
+    expect(report.filters[5]?.name).toBe('is_successful');
+    expect(report.filters[5]?.value).toBe(true);
+  });
+
+  test('should parse report.created and report.updated webhooks with the payment_attempts type', () => {
+    const event = (eventType: string) =>
+      ({
+        event_id: 'evt_01hhq4c3nf0jrz7c46k4d8bc0x',
+        event_type: eventType,
+        occurred_at: '2026-11-09T10:30:00.255762Z',
+        notification_id: 'ntf_01h8441jz6fr97hv7zemswj8cw',
+        data: reportResponse,
+      }) as unknown as IEvents;
+
+    const created = Webhooks.fromJson(event('report.created'));
+    const updated = Webhooks.fromJson(event('report.updated'));
+
+    expect((created.data as ReportNotification).type).toBe('payment_attempts');
+    expect((created.data as ReportNotification).filters[3]?.value).toBe(true);
+    expect((updated.data as ReportNotification).type).toBe('payment_attempts');
   });
 });

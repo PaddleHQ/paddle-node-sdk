@@ -29,4 +29,8 @@ export type ReportFilterName =
   | 'balance_movement_type'
   | 'cancellation_flow_session_created_at'
   | 'cancellation_flow_id'
-  | 'cancellation_flow_session_resolution';
+  | 'cancellation_flow_session_resolution'
+  | 'payment_attempt_created_at'
+  | 'is_npa_included'
+  | 'is_customer_present'
+  | 'is_successful';
