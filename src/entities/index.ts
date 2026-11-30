@@ -38,6 +38,9 @@ export * from './country/index.js';
 export * from './currency/index.js';
 export * from './checkout-domain/index.js';
 export * from './ip-addresses/index.js';
+export * from './account/index.js';
+export * from './settings/index.js';
+export * from './api-root/index.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type CustomData = Record<string, any>;

@@ -98,7 +98,8 @@ export class Client {
     return (await this.parseResponse(rawResponse)) as R;
   }
 
-  public async patch<B, R>(url: string, requestBody: B): Promise<R> {
+  // preserveKeys sends the body as-is, for bodies keyed by values that snake-casing would corrupt, like `USD`.
+  public async patch<B, R>(url: string, requestBody: B, options?: { preserveKeys?: boolean }): Promise<R> {
     const logUrl = url.split('?')[0];
     const headers = this.getHeaders();
 
@@ -106,7 +107,7 @@ export class Client {
 
     const rawResponse = await fetch(`${this.baseUrl}${url}`, {
       method: 'PATCH',
-      body: JSON.stringify(convertToSnakeCase(requestBody)),
+      body: JSON.stringify(options?.preserveKeys ? requestBody : convertToSnakeCase(requestBody)),
       headers,
     });
 

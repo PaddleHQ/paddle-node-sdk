@@ -33,6 +33,9 @@ import {
   CurrenciesResource,
   CheckoutDomainsResource,
   IpAddressesResource,
+  AccountResource,
+  SettingsResource,
+  ApiRootResource,
 } from './resources/index.js';
 import { EventsResource } from './resources/events/index.js';
 import { Webhooks } from './notifications/index.js';
@@ -78,6 +81,9 @@ export class Paddle {
   public currencies: CurrenciesResource;
   public checkoutDomains: CheckoutDomainsResource;
   public ipAddresses: IpAddressesResource;
+  public account: AccountResource;
+  public settings: SettingsResource;
+  public apiRoot: ApiRootResource;
 
   constructor(apiKey: string, options?: PaddleOptions) {
     this.client = new Client(
@@ -119,5 +125,8 @@ export class Paddle {
     this.currencies = new CurrenciesResource(this.client);
     this.checkoutDomains = new CheckoutDomainsResource(this.client);
     this.ipAddresses = new IpAddressesResource(this.client);
+    this.account = new AccountResource(this.client);
+    this.settings = new SettingsResource(this.client);
+    this.apiRoot = new ApiRootResource(this.client);
   }
 }
