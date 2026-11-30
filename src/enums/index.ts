@@ -27,3 +27,5 @@ export * from './meter/index.js';
 export * from './verification/index.js';
 export * from './country/index.js';
 export * from './checkout-domain/index.js';
+export * from './settings/index.js';
+export * from './api-root/index.js';
