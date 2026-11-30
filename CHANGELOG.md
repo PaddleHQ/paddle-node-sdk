@@ -37,6 +37,11 @@ adding additional type guards.
   - `paddle.settings.getStatementDescriptorSettings()` and `paddle.settings.updateStatementDescriptorSettings()`
   - `paddle.settings.getTaxSettings()` and `paddle.settings.updateTaxSettings()`
 - `BalanceMovementType` for `balance_movement_type` report filter values.
+- Added `cancellation_flow_sessions` report type, which contains one row per cancellation flow session, with the
+  `cancellation_flow_session_created_at`, `cancellation_flow_id` and `cancellation_flow_session_resolution` report
+  filter names.
+- Added `CancellationFlowSessionResolutionFilter` type with the `salvaged`, `failed_to_salvage` and `abandoned` values
+  for the `cancellation_flow_session_resolution` filter.
 
 ---
 

@@ -9,3 +9,4 @@ export * from './report-type.js';
 export * from './report-filter-name.js';
 export * from './report-filter-operator.js';
 export * from './balance-movement-type.js';
+export * from './cancellation-flow-session-resolution-filter.js';
