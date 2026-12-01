@@ -18,4 +18,5 @@ export type ReportType =
   | 'payout_reconciliation'
   | 'subscriptions'
   | 'checkouts'
-  | 'cancellation_flow_sessions';
+  | 'cancellation_flow_sessions'
+  | 'payment_attempts';

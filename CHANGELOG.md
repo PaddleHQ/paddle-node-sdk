@@ -42,6 +42,13 @@ adding additional type guards.
   filter names.
 - Added `CancellationFlowSessionResolutionFilter` type with the `salvaged`, `failed_to_salvage` and `abandoned` values
   for the `cancellation_flow_session_resolution` filter.
+- Support for the `payment_attempts` report type. Pass `payment_attempts` as the `type` to `reports.create()`, with filters on
+  `payment_attempt_created_at`, `customer_country_code`, `is_npa_included`, `is_customer_present` and `is_successful`.
+  Without a `gte` filter for `payment_attempt_created_at`, the report covers the last month.
+
+### Changed
+
+- Report filter `value` types now allow `boolean` values, alongside `string` and `string[]`. This affects `IReportFilters`, `ReportFilters`, `IReportFiltersNotification` and `ReportFiltersNotification`, and the `filters` passed to `reports.create()`.
 
 ### Fixed
 
