@@ -90,6 +90,9 @@
   },
   "dependencies": {},
   "pnpm": {
+    "overrides": {
+      "cross-spawn": "^7.1.0"
+    },
     "onlyBuiltDependencies": [
       "unrs-resolver"
     ]
