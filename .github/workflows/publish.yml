@@ -16,6 +16,7 @@ jobs:
     permissions:
       contents: read
       actions: write
+      id-token: write
 
     steps:
       - name: Harden the runner
@@ -59,11 +60,6 @@ jobs:
 
       - name: Test
         run: pnpm test
-
-      - name: Configure NPM authentication
-        run: pnpm config set '//registry.npmjs.org/:_authToken' "${NODE_AUTH_TOKEN}"
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN_PADDLE_NODE_SDK}}
 
       - name: Check version and publish
         run: |
