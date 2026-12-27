@@ -29,6 +29,27 @@ describe('Webhooks validator in edge runtime', () => {
       true,
     ],
     [
+      'Valid signature when only the first hash matches',
+      '{"data": "value"}',
+      'ts=1698796800;h1=28981e941fae76e53db32f3d2a83cb69db41476595e84e1970a1b5d98f62b261;h1=0000000000000000000000000000000000000000000000000000000000000000',
+      'VALID_SECRET',
+      true,
+    ],
+    [
+      'Valid signature when only the last hash matches',
+      '{"data": "value"}',
+      'ts=1698796800;h1=0000000000000000000000000000000000000000000000000000000000000000;h1=28981e941fae76e53db32f3d2a83cb69db41476595e84e1970a1b5d98f62b261',
+      'VALID_SECRET',
+      true,
+    ],
+    [
+      'Invalid signature when none of multiple hashes match',
+      '{"data": "value"}',
+      'ts=1698796800;h1=0000000000000000000000000000000000000000000000000000000000000000;h1=1111111111111111111111111111111111111111111111111111111111111111',
+      'VALID_SECRET',
+      false,
+    ],
+    [
       'Invalid secret',
       '{"data": ["1", "2"]}',
       'ts=1698796800;h1=a300428748dce5c70e4da19bffd60769591ea969c99dea3105d0ec9612cf43f9',

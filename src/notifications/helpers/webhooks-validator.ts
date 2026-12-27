@@ -3,7 +3,7 @@ import { Logger } from '../../internal/base/logger.js';
 
 interface ParsedHeaders {
   ts: number;
-  h1: string;
+  h1: string[];
 }
 
 export class WebhooksValidator {
@@ -11,18 +11,18 @@ export class WebhooksValidator {
   private extractHeader(header: string): ParsedHeaders {
     const parts = header.split(';');
     let ts = '';
-    let h1 = '';
+    const h1: string[] = [];
     for (const part of parts) {
       const [key, value] = part.split('=');
       if (value) {
         if (key === 'ts') {
           ts = value;
         } else if (key === 'h1') {
-          h1 = value;
+          h1.push(value);
         }
       }
     }
-    if (ts && h1) {
+    if (ts && h1.length > 0) {
       return { ts: parseInt(ts), h1 };
     } else {
       throw new Error('[Paddle] Invalid webhook signature');
@@ -46,7 +46,8 @@ export class WebhooksValidator {
     }
 
     const computedHash = await cryptoProvider.computeHmac(payloadWithTime, secretKey);
-    return this.constantTimeEquals(computedHash, headers.h1);
+    // There can be more than one h1 while a secret key is being rotated.
+    return headers.h1.some((h1) => this.constantTimeEquals(computedHash, h1));
   }
 
   // Runtime-agnostic so edge runtimes without node:crypto's timingSafeEqual are covered too.
