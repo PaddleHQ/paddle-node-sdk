@@ -22,6 +22,11 @@ adding additional type guards.
 
 ## Unreleased
 
+### Fixed
+
+- Webhook signature verification now checks every `h1` in the `Paddle-Signature` header. Previously, only the last one was
+  checked.
+
 ---
 
 ## 3.13.0 - 2026-12-01
