@@ -8,6 +8,9 @@ function convertCamelCaseToSnakeCase(input: string) {
 }
 
 function isValidValue<T>(value: T[Extract<keyof T, string>]) {
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
   return value !== undefined && value !== null && value !== '';
 }
 
